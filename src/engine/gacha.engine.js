@@ -15,8 +15,8 @@ export function pullRarity({
     isPity = true;
     rarity = pityRarity;
   } else {
-    const roll = rng(10000);
-    let acc = 0;
+    const roll = rng(10000); // 0 ~ 9999 중 숫자 하나를 뽑음
+    let acc = 0; // 누적 값
     for (const rate of rates) {
       acc += rate.rate_bp;
       if (roll < acc) {
