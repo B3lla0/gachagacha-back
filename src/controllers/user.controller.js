@@ -1,0 +1,48 @@
+import { signupSchema, checkEmailSchema } from "../schemas/user.schema.js";
+import { checkEmail, signup } from "../services/user.service.js";
+
+export const signupController = async (req, res, next) => {
+  try {
+    const validation = signupSchema.safeParse(req.body);
+
+    if (!validation.success) {
+      return res.status(400).json({
+        message: "입력값이 올바르지 않습니다.",
+        errors: validation.error.issues,
+      });
+    }
+
+    const { email, password } = validation.data;
+
+    const user = await signup(email, password);
+
+    return res.status(201).json(user); // { id, email }
+  } catch (error) {
+    next(error);
+  }
+};
+
+// 이메일 중복 확인
+export const checkEmailController = async (req, res, next) => {
+  try {
+    const validation = checkEmailSchema.safeParse(req.query);
+
+    if (!validation.success) {
+      return res.status(400).json({
+        message: "이메일 형식이 올바르지 않습니다.",
+        errors: validation.error.issues,
+      });
+    }
+
+    const available = await checkEmail(validation.data.email);
+
+    return res.status(200).json({
+      available,
+      message: available
+        ? "사용 가능한 이메일입니다."
+        : "이미 가입된 이메일입니다.",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
