@@ -1,4 +1,4 @@
-USE gacha_engine;
+USE gachagacha;
 SET NAMES utf8mb4;  -- 이모지가 깨지는 걸 방지
 
 -- 등급별 확률 (만분율, 합계 10000)
