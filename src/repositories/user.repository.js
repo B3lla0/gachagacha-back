@@ -19,3 +19,13 @@ export const createUser = async (email, passwordHash) => {
 
   return result.insertId;
 };
+
+// 로그인용 회원 정보 조회
+export const findUserForLogin = async (email) => {
+  const [rows] = await pool.execute(
+    "SELECT id, email, password_hash, deleted_at FROM users WHERE email = ?",
+    [email]
+  );
+  return rows[0] || null;
+}
+

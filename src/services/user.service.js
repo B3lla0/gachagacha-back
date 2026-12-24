@@ -1,9 +1,10 @@
-import bcrypt from 'bcrypt';
+import bcrypt from "bcrypt";
 
 import {
   findUserByEmail,
   createUser,
-} from '../repositories/user.repository.js';
+  findUserForLogin,
+} from "../repositories/user.repository.js";
 
 // 이메일 중복 확인
 export const checkEmail = async (email) => {
@@ -13,7 +14,7 @@ export const checkEmail = async (email) => {
 };
 
 const createDuplicateEmailError = () => {
-  const error = new Error('이미 가입된 이메일입니다.');
+  const error = new Error("이미 가입된 이메일입니다.");
   error.statusCode = 409;
   return error;
 };
@@ -33,9 +34,27 @@ export const signup = async (email, password) => {
     return { id, email };
   } catch (error) {
     // 동시에 같은 이메일로 가입한 경우 UNIQUE 제약에 걸림
-    if (error.code === 'ER_DUP_ENTRY') {
+    if (error.code === "ER_DUP_ENTRY") {
       throw createDuplicateEmailError();
     }
     throw error;
   }
+};
+
+// 로그인
+export const login = async (email, password) => {
+  const user = await findUserForLogin(email);
+
+  const isVaild =
+    user &&
+    !user.deleted_at &&
+    (await bcrypt.compare(password, user.password_hash));
+
+  if (!isVaild) {
+    const error = new Error("이메일 또는 비밀번호가 올바르지 않습니다.");
+    error.statusCode = 401;
+    throw error;
+  }
+
+  return { id: user.id, email: user.email };
 };

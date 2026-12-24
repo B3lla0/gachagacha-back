@@ -1,5 +1,9 @@
-import { signupSchema, checkEmailSchema } from "../schemas/user.schema.js";
-import { checkEmail, signup } from "../services/user.service.js";
+import {
+  signupSchema,
+  checkEmailSchema,
+  loginSchema,
+} from "../schemas/user.schema.js";
+import { checkEmail, signup, login } from "../services/user.service.js";
 
 export const signupController = async (req, res, next) => {
   try {
@@ -42,6 +46,23 @@ export const checkEmailController = async (req, res, next) => {
         ? "사용 가능한 이메일입니다."
         : "이미 가입된 이메일입니다.",
     });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// 로그인
+export const loginController = async (req, res, next) => {
+  try {
+    const validation = loginSchema.safeParse(req.body);
+    if (!validation.success) {
+      return res.status(400).json({
+        message: "입력값이 올바르지 않습니다.",
+      });
+    }
+
+    const user = await login(validation.data.email, validation.data.password);
+    return res.status(200).json(user);
   } catch (error) {
     next(error);
   }
