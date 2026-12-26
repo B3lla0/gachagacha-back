@@ -16,7 +16,7 @@ export const signupController = async (req, res, next) => {
 
     if (!validation.success) {
       return res.status(400).json({
-        message: "입력값이 올바르지 않습니다.",
+        message: validation.error.issues[0].message,
         errors: validation.error.issues,
       });
     }
