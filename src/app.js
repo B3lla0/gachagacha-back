@@ -1,9 +1,16 @@
 import express from "express";
 import userRouter from "./routes/user.route.js";
+import cookieParser from "cookie-parser";
 import cors from "cors";
 
 export const app = express();
-app.use(cors({ origin: process.env.CLIENT_URL }));
+app.use(
+  cors({
+    origin: process.env.CLIENT_ORIGIN ?? "http://localhost:5173",
+    credentials: true, // 쿠키 주고받기 허용
+  })
+);
+app.use(cookieParser());
 app.use(express.json());
 
 app.get("/health", (req, res) => {
