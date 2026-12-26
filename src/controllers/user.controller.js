@@ -3,7 +3,7 @@ import {
   checkEmailSchema,
   loginSchema,
 } from "../schemas/user.schema.js";
-import { checkEmail, signup, login } from "../services/user.service.js";
+import { checkEmail, signup, login, getMe } from "../services/user.service.js";
 import {
   AUTH_COOKIE,
   authCookieOptions,
@@ -86,4 +86,13 @@ export const loginController = async (req, res, next) => {
 export const logoutController = (req, res) => {
   res.clearCookie(AUTH_COOKIE, authCookieOptions);
   return res.status(204).end();
+};
+
+export const meController = async (req, res, next) => {
+  try {
+    const user = await getMe(req.user.id);
+    return res.status(200).json(user);
+  } catch (error) {
+    next(error);
+  }
 };

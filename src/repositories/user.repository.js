@@ -29,3 +29,12 @@ export const findUserForLogin = async (email) => {
   return rows[0] || null;
 }
 
+// ID로 회원 조회 (탈퇴 여부 확인용)
+export const findUserById = async (id) => {
+  const [rows] = await pool.execute(
+    "SELECT id, email, deleted_at FROM users WHERE id = ?",
+    [id]
+  );
+
+  return rows[0] || null;
+};

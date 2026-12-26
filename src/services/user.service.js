@@ -5,6 +5,7 @@ import {
   findUserByEmail,
   createUser,
   findUserForLogin,
+  findUserById
 } from "../repositories/user.repository.js";
 
 // 이메일 중복 확인
@@ -63,4 +64,16 @@ export const login = async (email, password) => {
   });
 
   return { token, user: { id: user.id, email: user.email } };
+};
+
+export const getMe = async (id) => {
+  const user = await findUserById(id);
+
+  if (!user || user.deleted_at) {
+    const error = new Error("로그인이 필요합니다.");
+    error.statusCode = 401;
+    throw error;
+  }
+
+  return { id: user.id, email: user.email };
 };
