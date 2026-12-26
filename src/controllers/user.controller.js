@@ -4,6 +4,11 @@ import {
   loginSchema,
 } from "../schemas/user.schema.js";
 import { checkEmail, signup, login } from "../services/user.service.js";
+import {
+  AUTH_COOKIE,
+  authCookieOptions,
+  AUTH_COOKIE_MAX_AGE,
+} from "../config/cookie.js";
 
 export const signupController = async (req, res, next) => {
   try {
@@ -61,9 +66,24 @@ export const loginController = async (req, res, next) => {
       });
     }
 
-    const user = await login(validation.data.email, validation.data.password);
+    const { token, user } = await login(
+      validation.data.email,
+      validation.data.password
+    );
+
+    res.cookie(AUTH_COOKIE, token, {
+      ...authCookieOptions,
+      maxAge: AUTH_COOKIE_MAX_AGE,
+    });
+
     return res.status(200).json(user);
   } catch (error) {
     next(error);
   }
+};
+
+// 로그아웃
+export const logoutController = (req, res) => {
+  res.clearCookie(AUTH_COOKIE, authCookieOptions);
+  return res.status(204).end();
 };

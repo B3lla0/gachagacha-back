@@ -1,4 +1,5 @@
 import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
 
 import {
   findUserByEmail,
@@ -56,5 +57,10 @@ export const login = async (email, password) => {
     throw error;
   }
 
-  return { id: user.id, email: user.email };
+  const token = jwt.sign({ sub: String(user.id) }, process.env.JWT_SECRET, {
+    algorithm: "HS256",
+    expiresIn: process.env.JWT_EXPIRES_IN || "1h",
+  });
+
+  return { token, user: { id: user.id, email: user.email } };
 };
