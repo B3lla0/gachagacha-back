@@ -12,3 +12,18 @@ export const pool = mysql.createPool({
   connectionLimit: 10,
   timezone: "Z",
 });
+
+export async function transaction(callback) {
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    const result = await callback(connection);
+    await connection.commit();
+    return result;
+  } catch (err) {
+    // 실패 시 전부 취소
+    await connection.rollback();
+  } finally {
+    connection.release();
+  }
+}
